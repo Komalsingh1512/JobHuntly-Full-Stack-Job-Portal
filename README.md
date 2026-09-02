@@ -1,98 +1,78 @@
-<div align="center">
+# JobHuntly
 
-<h1> Jobhunty • Job Search Platform </h1>
-<p>JobHuntly is a modern job search landing page designed to <br> connect job seekers with top employers. It offers smooth scrolling, dynamic job listings, <br> and a clean, responsive UI for an enhanced user experience.</p>
+JobHuntly is a modern job board application designed to connect job seekers with employers. It provides an intuitive interface for users to browse, search, and apply for jobs, as well as an admin portal for managing the platform.
 
-<br/>
+## Project Structure
 
-[![Live Demo](https://img.shields.io/badge/-Live%20Demo-4640DE?style=for-the-badge&logo=vercel&logoColor=white)](https://job-huntly-five.vercel.app/)
+This repository is organized into a monorepo structure containing separate `frontend` and `backend` directories.
 
-<br />
-</div>
+- **`frontend/`**: Contains the React 19 application built with Vite and Tailwind CSS.
+- **`backend/`**: Contains the Node.js Express server to handle API requests and backend logic.
 
-### Demo Screenshots
+## Features
 
-<div align="center">
-  <img src="public/og_image.webp" alt="Jobhunty Demo Screenshot" >
-</div>
+### Frontend
+- **Home Page**: Features a hero section with search functionality, job categories, featured jobs, and platform statistics.
+- **Job Search**: Robust search functionality allowing users to filter jobs by keywords and categories.
+- **Job Details**: Detailed view of job postings including requirements, description, and company info.
+- **Application Process**: Streamlined flow to apply for jobs directly through the platform.
+- **User Portal**: A dedicated area (`/portal`) for users to track their applications.
+- **Admin Portal**: A secured area (`/admin`) for platform management.
 
-<div align="center">
-    <img src="https://img.shields.io/badge/react-%2320232a.svg?style=for-the-badge&logo=react&logoColor=%2361DAFB" alt="React" />
-    <img src="https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=react-router&logoColor=white" alt="React Router" />
-    <img src="https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="TailwindCSS" />
+### Backend
+- **Express Server Architecture**: A scalable foundation initialized with Node.js and Express.
+- **API Foundation**: Configured with core middleware including CORS for cross-origin requests and JSON parsing.
+- **Environment Management**: Integrated `dotenv` for secure environment variable handling (e.g., server port).
+- **Extensibility**: Ready to be integrated with a database and expanded with authentication and job-related endpoints.
 
-  </div>
-  <br/>
+## Technologies Used
 
-# 🚀 Project Overview
+### Frontend
+- **Framework:** React 19
+- **Build Tool:** Vite
+- **Styling:** Tailwind CSS (v4)
+- **Routing:** React Router DOM (v7)
+- **Language:** TypeScript
+- **Icons & Scrolling:** React Icons, Lenis
 
-**JobHuntly** Landing Page is a modern, responsive website designed as the front face for a job-search platform. It provides an engaging user experience for job seekers passionate about startups and those looking for new career opportunities.
+### Backend
+- **Framework:** Node.js with Express
+- **Middleware:** CORS
+- **Configuration:** dotenv
 
-The landing page features smooth scrolling, dynamic job categories, trusted company highlights, and a professional, user-friendly design built using React, React Router, and Lenis for smooth animations.
-
-## 🌟 Features
-
-- Search Functionality: Users can search for jobs using keywords and location filters.
-- Dynamic Job Listings: Explore jobs categorized by roles like Full-Time, Part-Time, and Freelance opportunities.
-- Trusted Companies: Showcases brands such as Tesla, Intel, Vodafone, and more that trust the platform.
-- Featured Jobs: Highlights trending and high-paying job roles with details like salary, experience, and application count.
-- Latest Job Openings: Displays newly added positions with global locations.
-- Responsive Design: Fully optimized for all devices—desktop, tablet, and mobile.
-- Smooth Scrolling: Enhanced navigation experience powered by Lenis.
-
-## 🛠️ Tech Stack
-
-- React: For building the UI components.
-- React Router v6: For routing and navigation.
-- Lenis: Smooth scrolling library for improved scroll performance.
-- Tailwind CSS: Styling the components.
-
-## 🚀 Getting Started
-
-To view and run this project locally, follow these steps:
+## Setup and Installation
 
 ### Prerequisites
+- Node.js (Latest LTS version recommended)
+- npm or pnpm
 
-Before starting, make sure you have the following installed:
-
-- [Git](https://git-scm.com/)
-- [Node.js](https://nodejs.org/en)
-- [npm](https://www.npmjs.com/) (Node Package Manager)
-
-### Steps
-
-1. **Clone the repository:**
-
+### Frontend Setup
+1. Navigate to the frontend directory:
    ```bash
-   git clone https://github.com/psparwez/JobHuntly.git
+   cd frontend
    ```
-
-2. **Navigate to the project folder:**
-
-   ```bash
-   cd JobHuntly
-   ```
-
-3. **Install the project dependencies using npm:**
-
+2. Install dependencies:
    ```bash
    npm install
    ```
+3. Start the Vite development server:
+   ```bash
+   npm run dev
+   ```
+4. Open the application at `http://localhost:5173`
 
-4. **Running the Project :**
-
-```bash
-npm run dev
-```
-
-5. Open [http://localhost:5173/](http://localhost:5173/) in your browser to view the project.
-
-You’re now ready to explore and customize **JobHuntly** locally!
-
----
-
-### 📜 License
-
-[MIT](https://choosealicense.com/licenses/mit/)
-
-<br/>
+### Backend Setup
+1. Navigate to the backend directory:
+   ```bash
+   cd backend
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the Express server:
+   ```bash
+   npm start
+   ```
+   *(For development with auto-restart, you can run `npm run dev`)*
+4. The backend server will be running at `http://localhost:5000`
