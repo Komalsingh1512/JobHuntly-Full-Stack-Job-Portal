@@ -18,6 +18,7 @@ This repository is organized into a monorepo structure containing separate `fron
 - **Application Process**: Streamlined flow to apply for jobs directly through the platform.
 - **User Portal**: A dedicated area (`/portal`) for users to track their applications.
 - **Admin Portal**: A secured area (`/admin`) for platform management.
+- **SEO & Social Sharing**: Configured Open Graph meta tags for rich link previews.
 
 ### Backend
 - **Express Server Architecture**: A scalable foundation initialized with Node.js and Express.
@@ -39,6 +40,11 @@ This repository is organized into a monorepo structure containing separate `fron
 - **Framework:** Node.js with Express
 - **Middleware:** CORS
 - **Configuration:** dotenv
+
+### Code Quality & Tooling
+- **Linting & Formatting:** ESLint & Prettier
+- **Git Hooks:** Husky & lint-staged
+- **Commit Conventions:** Commitlint (Conventional Commits)
 
 ## Setup and Installation
 
