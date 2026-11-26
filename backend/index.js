@@ -11,16 +11,27 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const APPLICATIONS_FILE = path.join(__dirname, 'data', 'applications.json');
+const BUNDLED_APPLICATIONS_FILE = path.join(
+  __dirname,
+  'data',
+  'applications.json'
+);
+const APPLICATIONS_FILE = process.env.VERCEL
+  ? path.join('/tmp', 'applications.json')
+  : BUNDLED_APPLICATIONS_FILE;
 const VALID_STATUSES = ['New', 'Reviewed', 'Shortlisted', 'Rejected'];
 
 // Helper to read applications from JSON file
 function readApplications() {
-  if (!fs.existsSync(APPLICATIONS_FILE)) {
-    return [];
+  if (fs.existsSync(APPLICATIONS_FILE)) {
+    const raw = fs.readFileSync(APPLICATIONS_FILE, 'utf-8');
+    return JSON.parse(raw || '[]');
   }
-  const raw = fs.readFileSync(APPLICATIONS_FILE, 'utf-8');
-  return JSON.parse(raw || '[]');
+  if (fs.existsSync(BUNDLED_APPLICATIONS_FILE)) {
+    const raw = fs.readFileSync(BUNDLED_APPLICATIONS_FILE, 'utf-8');
+    return JSON.parse(raw || '[]');
+  }
+  return [];
 }
 
 // Helper to write applications to JSON file
