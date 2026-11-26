@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getApplications, type Application } from '@/lib/storage';
+import { fetchApplicationsByEmail } from '@/lib/api';
 
 const statusColors = {
   New: 'bg-blue-100 text-blue-700 border-blue-200',
@@ -19,18 +19,26 @@ const statusMessages = {
 
 const Portal = () => {
   const [email, setEmail] = useState('');
-  const [applications, setApplications] = useState<Application[] | null>(null);
+  const [applications, setApplications] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
   const [searched, setSearched] = useState(false);
 
-  const handleLookup = (e: React.FormEvent) => {
+  const handleLookup = async (e) => {
     e.preventDefault();
     if (!email.trim()) return;
-    const all = getApplications();
-    const matched = all.filter(
-      (app) => app.email.toLowerCase() === email.trim().toLowerCase()
-    );
-    setApplications(matched);
-    setSearched(true);
+
+    try {
+      setLoading(true);
+      setError('');
+      const matched = await fetchApplicationsByEmail(email.trim());
+      setApplications(matched);
+      setSearched(true);
+    } catch {
+      setError('Could not fetch applications. Make sure backend is running.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!searched) {
@@ -60,6 +68,9 @@ const Portal = () => {
               Enter your email to check your application status
             </p>
           </div>
+          {error && (
+            <p className="mb-3 text-center text-sm text-red-500">{error}</p>
+          )}
           <form onSubmit={handleLookup} className="space-y-4">
             <input
               type="email"
@@ -69,8 +80,12 @@ const Portal = () => {
               required
               className="w-full rounded-lg border border-gray-300 px-4 py-3 text-textDarkColor transition outline-none focus:border-primaryColor"
             />
-            <button type="submit" className="primary-btn w-full">
-              Check Status
+            <button
+              type="submit"
+              disabled={loading}
+              className="primary-btn w-full disabled:opacity-60"
+            >
+              {loading ? 'Checking...' : 'Check Status'}
             </button>
           </form>
         </div>
@@ -117,7 +132,7 @@ const Portal = () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {applications
+            {[...applications]
               .sort(
                 (a, b) =>
                   new Date(b.appliedAt).getTime() -

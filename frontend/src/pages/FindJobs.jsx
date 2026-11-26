@@ -1,27 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { RiSearchLine } from 'react-icons/ri';
 import { SlHeart } from 'react-icons/sl';
 import { IoMdTime } from 'react-icons/io';
-import { allJobs } from '@/data/jobs';
+import { fetchJobs } from '@/lib/api';
 
 const FindJobs = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialQuery = searchParams.get('q') || '';
-  const [query, setQuery] = useState(initialQuery);
+  const activeQuery = searchParams.get('q') || '';
+  const [query, setQuery] = useState(activeQuery);
+  const [jobs, setJobs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const filteredJobs = allJobs.filter((job) => {
-    const search = (searchParams.get('q') || '').toLowerCase();
-    if (!search) return true;
-    return (
-      job.title.toLowerCase().includes(search) ||
-      job.company.toLowerCase().includes(search) ||
-      job.description.toLowerCase().includes(search) ||
-      job.location.toLowerCase().includes(search)
-    );
-  });
+  useEffect(() => {
+    setQuery(activeQuery);
+    setLoading(true);
+    setError('');
 
-  const handleSearch = (e: React.FormEvent) => {
+    fetchJobs(activeQuery)
+      .then((data) => setJobs(data))
+      .catch(() =>
+        setError('Could not connect to backend server. Make sure it is running.')
+      )
+      .finally(() => setLoading(false));
+  }, [activeQuery]);
+
+  const handleSearch = (e) => {
     e.preventDefault();
     setSearchParams(query ? { q: query } : {});
   };
@@ -34,7 +39,7 @@ const FindJobs = () => {
             Find your <span className="text-secondryColor">dream job</span>
           </h1>
           <p className="text-textGrayColor">
-            Browse through {allJobs.length}+ jobs available
+            Browse through {jobs.length}+ jobs available
           </p>
         </div>
 
@@ -59,15 +64,22 @@ const FindJobs = () => {
         </form>
 
         {/* Results count */}
-        {searchParams.get('q') && (
+        {activeQuery && (
           <p className="mb-6 text-sm text-textGrayColor">
-            Showing {filteredJobs.length} results for &quot;
-            {searchParams.get('q')}&quot;
+            Showing {jobs.length} results for &quot;{activeQuery}&quot;
           </p>
         )}
 
         {/* Job Grid */}
-        {filteredJobs.length === 0 ? (
+        {loading ? (
+          <div className="py-20 text-center">
+            <p className="text-lg text-textGrayColor">Loading jobs...</p>
+          </div>
+        ) : error ? (
+          <div className="py-20 text-center">
+            <p className="text-lg text-red-500">{error}</p>
+          </div>
+        ) : jobs.length === 0 ? (
           <div className="py-20 text-center">
             <p className="text-lg text-textGrayColor">
               No jobs found. Try a different search term.
@@ -75,7 +87,7 @@ const FindJobs = () => {
           </div>
         ) : (
           <div className="grid w-full gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {filteredJobs.map((job) => (
+            {jobs.map((job) => (
               <Link
                 to={`/jobs/${job.id}`}
                 key={job.id}

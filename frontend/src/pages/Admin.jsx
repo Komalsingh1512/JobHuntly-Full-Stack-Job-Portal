@@ -1,33 +1,36 @@
 import { useState, useCallback } from 'react';
 import ApplicationCard from '@/components/ApplicationCard';
-import {
-  getApplications,
-  type Application,
-  type ApplicationStatus,
-} from '@/lib/storage';
+import { fetchApplications } from '@/lib/api';
 
 const ADMIN_PASSWORD = 'admin123';
 
-const statusFilters: (ApplicationStatus | 'All')[] = [
-  'All',
-  'New',
-  'Reviewed',
-  'Shortlisted',
-  'Rejected',
-];
+const statusFilters = ['All', 'New', 'Reviewed', 'Shortlisted', 'Rejected'];
 
 const Admin = () => {
   const [authenticated, setAuthenticated] = useState(false);
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState('');
-  const [filter, setFilter] = useState<ApplicationStatus | 'All'>('All');
-  const [applications, setApplications] = useState<Application[]>([]);
+  const [filter, setFilter] = useState('All');
+  const [applications, setApplications] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState('');
 
-  const loadApplications = useCallback(() => {
-    setApplications(getApplications());
+  const loadApplications = useCallback(async () => {
+    try {
+      setLoading(true);
+      setLoadError('');
+      const data = await fetchApplications();
+      setApplications(data);
+    } catch {
+      setLoadError(
+        'Failed to fetch applications. Make sure the backend server is running.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = (e) => {
     e.preventDefault();
     if (password === ADMIN_PASSWORD) {
       setAuthenticated(true);
@@ -151,7 +154,17 @@ const Admin = () => {
         </div>
 
         {/* Applications List */}
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="rounded-xl bg-white py-20 text-center shadow-sm">
+            <p className="text-lg text-textGrayColor">
+              Loading applications...
+            </p>
+          </div>
+        ) : loadError ? (
+          <div className="rounded-xl bg-white py-20 text-center shadow-sm">
+            <p className="text-lg text-red-500">{loadError}</p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="rounded-xl bg-white py-20 text-center shadow-sm">
             <p className="text-lg text-textGrayColor">
               {applications.length === 0
@@ -161,7 +174,7 @@ const Admin = () => {
           </div>
         ) : (
           <div className="space-y-3">
-            {filtered
+            {[...filtered]
               .sort(
                 (a, b) =>
                   new Date(b.appliedAt).getTime() -

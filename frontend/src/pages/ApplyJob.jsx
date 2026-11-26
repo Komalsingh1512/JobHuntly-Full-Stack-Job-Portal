@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import { getJobById } from '@/data/jobs';
-import { saveApplication } from '@/lib/storage';
+import { fetchJobById, submitApplication } from '@/lib/api';
 
 const ApplyJob = () => {
-  const { id } = useParams<{ id: string }>();
+  const { id } = useParams();
   const navigate = useNavigate();
-  const job = getJobById(Number(id));
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -15,8 +15,29 @@ const ApplyJob = () => {
     resumeLink: '',
     coverLetter: '',
   });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchJobById(id)
+      .then((data) => setJob(data))
+      .catch((error) => {
+        console.error('Failed to load job:', error);
+        setJob(null);
+      })
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return (
+      <section className="flex min-h-[60vh] items-center justify-center">
+        <p className="text-lg text-textGrayColor">Loading job...</p>
+      </section>
+    );
+  }
 
   if (!job) {
     return (
@@ -76,8 +97,8 @@ const ApplyJob = () => {
     );
   }
 
-  const validate = (): boolean => {
-    const newErrors: Record<string, string> = {};
+  const validate = () => {
+    const newErrors = {};
     if (!formData.name.trim()) newErrors.name = 'Name is required';
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
@@ -91,22 +112,30 @@ const ApplyJob = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
 
-    saveApplication({
-      jobId: job.id,
-      jobTitle: job.title,
-      company: job.company,
-      ...formData,
-    });
-    setSubmitted(true);
+    try {
+      setSubmitting(true);
+      setSubmitError('');
+      await submitApplication({
+        jobId: job.id,
+        jobTitle: job.title,
+        company: job.company,
+        ...formData,
+      });
+      setSubmitted(true);
+    } catch (error) {
+      setSubmitError(
+        error.message || 'Could not submit application. Please try again.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
+  const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) {
@@ -161,6 +190,12 @@ const ApplyJob = () => {
           <h1 className="mb-6 font-clashDisplay text-2xl font-semibold text-textDarkColor">
             Submit your application
           </h1>
+
+          {submitError && (
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+              {submitError}
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Full Name */}
@@ -282,8 +317,12 @@ const ApplyJob = () => {
             </div>
 
             <div className="flex gap-4 pt-2">
-              <button type="submit" className="primary-btn flex-1">
-                Submit Application
+              <button
+                type="submit"
+                disabled={submitting}
+                className="primary-btn flex-1 disabled:opacity-60"
+              >
+                {submitting ? 'Submitting...' : 'Submit Application'}
               </button>
               <Link
                 to={`/jobs/${job.id}`}

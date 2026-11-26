@@ -1,29 +1,28 @@
 import { useState } from 'react';
 import { RiArrowDownSLine } from 'react-icons/ri';
-import type { Application, ApplicationStatus } from '@/lib/storage';
-import { updateApplicationStatus } from '@/lib/storage';
+import { updateApplicationStatus } from '@/lib/api';
 
-const statusColors: Record<ApplicationStatus, string> = {
+const statusColors = {
   New: 'bg-blue-100 text-blue-700',
   Reviewed: 'bg-yellow-100 text-yellow-700',
   Shortlisted: 'bg-green-100 text-green-700',
   Rejected: 'bg-red-100 text-red-700',
 };
 
-interface ApplicationCardProps {
-  application: Application;
-  onStatusChange: () => void;
-}
-
-const ApplicationCard = ({
-  application,
-  onStatusChange,
-}: ApplicationCardProps) => {
+const ApplicationCard = ({ application, onStatusChange }) => {
   const [expanded, setExpanded] = useState(false);
+  const [updating, setUpdating] = useState(false);
 
-  const handleStatusChange = (status: ApplicationStatus) => {
-    updateApplicationStatus(application.id, status);
-    onStatusChange();
+  const handleStatusChange = async (status) => {
+    try {
+      setUpdating(true);
+      await updateApplicationStatus(application.id, status);
+      onStatusChange();
+    } catch (error) {
+      console.error('Failed to update status:', error);
+    } finally {
+      setUpdating(false);
+    }
   };
 
   return (
@@ -114,23 +113,21 @@ const ApplicationCard = ({
 
           {/* Status Actions */}
           <div className="mt-4 flex flex-wrap gap-2">
-            {(['New', 'Reviewed', 'Shortlisted', 'Rejected'] as const).map(
-              (status) => (
-                <button
-                  key={status}
-                  type="button"
-                  onClick={() => handleStatusChange(status)}
-                  disabled={application.status === status}
-                  className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                    application.status === status
-                      ? 'cursor-not-allowed opacity-50 ' + statusColors[status]
-                      : 'border border-gray-200 text-textGrayColor hover:border-primaryColor hover:text-primaryColor'
-                  }`}
-                >
-                  {status}
-                </button>
-              )
-            )}
+            {['New', 'Reviewed', 'Shortlisted', 'Rejected'].map((status) => (
+              <button
+                key={status}
+                type="button"
+                onClick={() => handleStatusChange(status)}
+                disabled={application.status === status || updating}
+                className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
+                  application.status === status
+                    ? 'cursor-not-allowed opacity-50 ' + statusColors[status]
+                    : 'border border-gray-200 text-textGrayColor hover:border-primaryColor hover:text-primaryColor'
+                }`}
+              >
+                {status}
+              </button>
+            ))}
           </div>
         </div>
       )}

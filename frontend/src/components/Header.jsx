@@ -29,7 +29,6 @@ const Header = () => {
           >
             My Applications
           </NavLink>
-
         </div>
 
         {/* Mobile Toggle */}
@@ -60,7 +59,6 @@ const Header = () => {
             >
               My Applications
             </NavLink>
-
           </div>
         </div>
       )}

@@ -1,11 +1,32 @@
+import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { IoMdTime } from 'react-icons/io';
 import { SlLocationPin } from 'react-icons/sl';
-import { getJobById } from '@/data/jobs';
+import { fetchJobById } from '@/lib/api';
 
 const JobDetail = () => {
-  const { id } = useParams<{ id: string }>();
-  const job = getJobById(Number(id));
+  const { id } = useParams();
+  const [job, setJob] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchJobById(id)
+      .then((data) => setJob(data))
+      .catch((error) => {
+        console.error('Failed to load job:', error);
+        setJob(null);
+      })
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  if (loading) {
+    return (
+      <section className="flex min-h-[60vh] items-center justify-center">
+        <p className="text-lg text-textGrayColor">Loading job details...</p>
+      </section>
+    );
+  }
 
   if (!job) {
     return (
