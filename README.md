@@ -1,6 +1,6 @@
-# JobHuntly
+# MyJob_careerHunt
 
-JobHuntly is a modern job board application designed to connect job seekers with employers. It provides an intuitive interface for users to browse, search, and apply for jobs, as well as an admin portal for managing the platform.
+MyJob_careerHunt is a modern job board application designed to connect job seekers with employers. It provides an intuitive interface for users to browse, search, and apply for jobs, as well as an admin portal for managing the platform.
 
 ## Project Structure
 
