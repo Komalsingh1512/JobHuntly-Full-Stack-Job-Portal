@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
-import { fetchJobById, submitApplication } from '@/lib/api';
+import { useState, useEffect } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { fetchJobById, submitApplication } from "@/lib/api";
 
 const ApplyJob = () => {
   const { id } = useParams();
@@ -9,26 +9,43 @@ const ApplyJob = () => {
   const [loading, setLoading] = useState(true);
 
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    resumeLink: '',
-    coverLetter: '',
+    name: "",
+    email: "",
+    phone: "",
+    resumeLink: "",
+    coverLetter: "",
   });
   const [errors, setErrors] = useState({});
-  const [submitError, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    setLoading(true);
-    fetchJobById(id)
-      .then((data) => setJob(data))
-      .catch((error) => {
-        console.error('Failed to load job:', error);
-        setJob(null);
-      })
-      .finally(() => setLoading(false));
+    let ignore = false;
+
+    async function loadJob() {
+      try {
+        const data = await fetchJobById(id);
+        if (!ignore) {
+          setJob(data);
+        }
+      } catch (error) {
+        console.error("Failed to load job:", error);
+        if (!ignore) {
+          setJob(null);
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadJob();
+
+    return () => {
+      ignore = true;
+    };
   }, [id]);
 
   if (loading) {
@@ -77,7 +94,7 @@ const ApplyJob = () => {
             Application Submitted!
           </h1>
           <p className="mb-6 text-textGrayColor">
-            Your application for <strong>{job.title}</strong> at{' '}
+            Your application for <strong>{job.title}</strong> at{" "}
             <strong>{job.company}</strong> has been submitted successfully.
           </p>
           <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
@@ -99,15 +116,15 @@ const ApplyJob = () => {
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.name.trim()) newErrors.name = 'Name is required';
+    if (!formData.name.trim()) newErrors.name = "Name is required";
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Invalid email address';
+      newErrors.email = "Invalid email address";
     }
-    if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
+    if (!formData.phone.trim()) newErrors.phone = "Phone number is required";
     if (!formData.coverLetter.trim())
-      newErrors.coverLetter = 'Cover letter is required';
+      newErrors.coverLetter = "Cover letter is required";
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
@@ -118,7 +135,7 @@ const ApplyJob = () => {
 
     try {
       setSubmitting(true);
-      setSubmitError('');
+      setSubmitError("");
       await submitApplication({
         jobId: job.id,
         jobTitle: job.title,
@@ -128,7 +145,7 @@ const ApplyJob = () => {
       setSubmitted(true);
     } catch (error) {
       setSubmitError(
-        error.message || 'Could not submit application. Please try again.'
+        error.message || "Could not submit application. Please try again.",
       );
     } finally {
       setSubmitting(false);
@@ -214,7 +231,7 @@ const ApplyJob = () => {
                 onChange={handleChange}
                 placeholder="John Doe"
                 className={`w-full rounded-lg border px-4 py-3 text-textDarkColor transition outline-none focus:border-primaryColor ${
-                  errors.name ? 'border-red-400' : 'border-gray-300'
+                  errors.name ? "border-red-400" : "border-gray-300"
                 }`}
               />
               {errors.name && (
@@ -238,7 +255,7 @@ const ApplyJob = () => {
                 onChange={handleChange}
                 placeholder="john@example.com"
                 className={`w-full rounded-lg border px-4 py-3 text-textDarkColor transition outline-none focus:border-primaryColor ${
-                  errors.email ? 'border-red-400' : 'border-gray-300'
+                  errors.email ? "border-red-400" : "border-gray-300"
                 }`}
               />
               {errors.email && (
@@ -262,7 +279,7 @@ const ApplyJob = () => {
                 onChange={handleChange}
                 placeholder="+91 98765 43210"
                 className={`w-full rounded-lg border px-4 py-3 text-textDarkColor transition outline-none focus:border-primaryColor ${
-                  errors.phone ? 'border-red-400' : 'border-gray-300'
+                  errors.phone ? "border-red-400" : "border-gray-300"
                 }`}
               />
               {errors.phone && (
@@ -276,7 +293,7 @@ const ApplyJob = () => {
                 htmlFor="resumeLink"
                 className="mb-1 block text-sm font-medium text-textDarkColor"
               >
-                Resume Link{' '}
+                Resume Link{" "}
                 <span className="text-textGrayColor">(optional)</span>
               </label>
               <input
@@ -306,7 +323,7 @@ const ApplyJob = () => {
                 rows={6}
                 placeholder="Tell us why you're a great fit for this role..."
                 className={`w-full resize-none rounded-lg border px-4 py-3 text-textDarkColor transition outline-none focus:border-primaryColor ${
-                  errors.coverLetter ? 'border-red-400' : 'border-gray-300'
+                  errors.coverLetter ? "border-red-400" : "border-gray-300"
                 }`}
               />
               {errors.coverLetter && (
@@ -322,7 +339,7 @@ const ApplyJob = () => {
                 disabled={submitting}
                 className="primary-btn flex-1 disabled:opacity-60"
               >
-                {submitting ? 'Submitting...' : 'Submit Application'}
+                {submitting ? "Submitting..." : "Submit Application"}
               </button>
               <Link
                 to={`/jobs/${job.id}`}

@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { IoMdTime } from 'react-icons/io';
-import { SlLocationPin } from 'react-icons/sl';
-import { fetchJobById } from '@/lib/api';
+import { useState, useEffect } from "react";
+import { Link, useParams } from "react-router-dom";
+import { IoMdTime } from "react-icons/io";
+import { SlLocationPin } from "react-icons/sl";
+import { fetchJobById } from "@/lib/api";
 
 const JobDetail = () => {
   const { id } = useParams();
@@ -10,14 +10,31 @@ const JobDetail = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    setLoading(true);
-    fetchJobById(id)
-      .then((data) => setJob(data))
-      .catch((error) => {
-        console.error('Failed to load job:', error);
-        setJob(null);
-      })
-      .finally(() => setLoading(false));
+    let ignore = false;
+
+    async function loadJob() {
+      try {
+        const data = await fetchJobById(id);
+        if (!ignore) {
+          setJob(data);
+        }
+      } catch (error) {
+        console.error("Failed to load job:", error);
+        if (!ignore) {
+          setJob(null);
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadJob();
+
+    return () => {
+      ignore = true;
+    };
   }, [id]);
 
   if (loading) {
@@ -90,10 +107,10 @@ const JobDetail = () => {
                     key={index}
                     className={`${
                       index === 0
-                        ? 'bg-[#6a1fff15] text-[#6a1fffd8]'
+                        ? "bg-[#6a1fff15] text-[#6a1fffd8]"
                         : index === 1
-                          ? 'bg-[#16a34a1f] text-[#16a34a]'
-                          : 'bg-[#ff832a1f] text-[#ff832ae5]'
+                          ? "bg-[#16a34a1f] text-[#16a34a]"
+                          : "bg-[#ff832a1f] text-[#ff832ae5]"
                     } rounded-full px-4 py-2 text-sm font-semibold`}
                   >
                     {role}

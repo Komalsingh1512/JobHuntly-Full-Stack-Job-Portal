@@ -1,25 +1,25 @@
-import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { fetchJobs } from '@/lib/api';
-import { categories } from '@/data';
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { fetchJobs } from "@/lib/api";
+import { categories } from "@/data";
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetchJobs()
       .then((data) => setJobs(data))
-      .catch((error) => console.error('Failed to load jobs:', error))
+      .catch((error) => console.error("Failed to load jobs:", error))
       .finally(() => setLoading(false));
   }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
     navigate(
-      search ? `/find-jobs?q=${encodeURIComponent(search)}` : '/find-jobs'
+      search ? `/find-jobs?q=${encodeURIComponent(search)}` : "/find-jobs",
     );
   };
 
@@ -118,7 +118,7 @@ const HomePage = () => {
                   {jobs.slice(0, 8).map((job, index) => (
                     <tr
                       key={job.id}
-                      className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}
+                      className={index % 2 === 0 ? "bg-white" : "bg-gray-50"}
                     >
                       <td className="border-b border-gray-200 px-4 py-3 font-medium text-gray-800">
                         {job.title}
@@ -132,9 +132,9 @@ const HomePage = () => {
                       <td className="hidden border-b border-gray-200 px-4 py-3 md:table-cell">
                         <span
                           className={`inline-block rounded px-2 py-1 text-xs font-medium ${
-                            job.type === 'Full-Time'
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-orange-100 text-orange-700'
+                            job.type === "Full-Time"
+                              ? "bg-green-100 text-green-700"
+                              : "bg-orange-100 text-orange-700"
                           }`}
                         >
                           {job.type}

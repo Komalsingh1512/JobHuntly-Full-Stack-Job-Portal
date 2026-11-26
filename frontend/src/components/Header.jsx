@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,7 +16,7 @@ const Header = () => {
           <NavLink
             to="/find-jobs"
             className={({ isActive }) =>
-              `text-sm ${isActive ? 'font-bold text-blue-600' : 'text-gray-600 hover:text-blue-600'}`
+              `text-sm ${isActive ? "font-bold text-blue-600" : "text-gray-600 hover:text-blue-600"}`
             }
           >
             Find Jobs
@@ -24,7 +24,7 @@ const Header = () => {
           <NavLink
             to="/portal"
             className={({ isActive }) =>
-              `text-sm ${isActive ? 'font-bold text-blue-600' : 'text-gray-600 hover:text-blue-600'}`
+              `text-sm ${isActive ? "font-bold text-blue-600" : "text-gray-600 hover:text-blue-600"}`
             }
           >
             My Applications
@@ -37,7 +37,7 @@ const Header = () => {
           onClick={() => setMenuOpen(!menuOpen)}
           className="text-2xl text-gray-600 md:hidden"
         >
-          {menuOpen ? '✕' : '☰'}
+          {menuOpen ? "✕" : "☰"}
         </button>
       </nav>
 

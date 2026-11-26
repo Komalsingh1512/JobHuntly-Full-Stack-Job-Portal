@@ -1,29 +1,29 @@
-import { useState, useCallback } from 'react';
-import ApplicationCard from '@/components/ApplicationCard';
-import { fetchApplications } from '@/lib/api';
+import { useState, useCallback } from "react";
+import ApplicationCard from "@/components/ApplicationCard";
+import { fetchApplications } from "@/lib/api";
 
-const ADMIN_PASSWORD = 'admin123';
+const ADMIN_PASSWORD = "admin123";
 
-const statusFilters = ['All', 'New', 'Reviewed', 'Shortlisted', 'Rejected'];
+const statusFilters = ["All", "New", "Reviewed", "Shortlisted", "Rejected"];
 
 const Admin = () => {
   const [authenticated, setAuthenticated] = useState(false);
-  const [password, setPassword] = useState('');
-  const [passwordError, setPasswordError] = useState('');
-  const [filter, setFilter] = useState('All');
+  const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [filter, setFilter] = useState("All");
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [loadError, setLoadError] = useState('');
+  const [loadError, setLoadError] = useState("");
 
   const loadApplications = useCallback(async () => {
     try {
       setLoading(true);
-      setLoadError('');
+      setLoadError("");
       const data = await fetchApplications();
       setApplications(data);
     } catch {
       setLoadError(
-        'Failed to fetch applications. Make sure the backend server is running.'
+        "Failed to fetch applications. Make sure the backend server is running.",
       );
     } finally {
       setLoading(false);
@@ -34,7 +34,7 @@ const Admin = () => {
     e.preventDefault();
     if (password === ADMIN_PASSWORD) {
       setAuthenticated(true);
-      setPasswordError('');
+      setPasswordError("");
       loadApplications();
     } else {
       setPasswordError('Incorrect password. Try "admin123"');
@@ -75,11 +75,11 @@ const Admin = () => {
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  setPasswordError('');
+                  setPasswordError("");
                 }}
                 placeholder="Enter admin password"
                 className={`w-full rounded-lg border px-4 py-3 text-textDarkColor transition outline-none focus:border-primaryColor ${
-                  passwordError ? 'border-red-400' : 'border-gray-300'
+                  passwordError ? "border-red-400" : "border-gray-300"
                 }`}
               />
               {passwordError && (
@@ -96,16 +96,16 @@ const Admin = () => {
   }
 
   const filtered =
-    filter === 'All'
+    filter === "All"
       ? applications
       : applications.filter((app) => app.status === filter);
 
   const counts = {
     All: applications.length,
-    New: applications.filter((a) => a.status === 'New').length,
-    Reviewed: applications.filter((a) => a.status === 'Reviewed').length,
-    Shortlisted: applications.filter((a) => a.status === 'Shortlisted').length,
-    Rejected: applications.filter((a) => a.status === 'Rejected').length,
+    New: applications.filter((a) => a.status === "New").length,
+    Reviewed: applications.filter((a) => a.status === "Reviewed").length,
+    Shortlisted: applications.filter((a) => a.status === "Shortlisted").length,
+    Rejected: applications.filter((a) => a.status === "Rejected").length,
   };
 
   return (
@@ -119,14 +119,14 @@ const Admin = () => {
             </h1>
             <p className="mt-1 text-textGrayColor">
               {applications.length} total application
-              {applications.length !== 1 ? 's' : ''}
+              {applications.length !== 1 ? "s" : ""}
             </p>
           </div>
           <button
             type="button"
             onClick={() => {
               setAuthenticated(false);
-              setPassword('');
+              setPassword("");
             }}
             className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-textDarkColor transition hover:bg-gray-50"
           >
@@ -143,11 +143,11 @@ const Admin = () => {
               onClick={() => setFilter(status)}
               className={`rounded-full px-4 py-2 text-sm font-medium transition ${
                 filter === status
-                  ? 'bg-primaryColor text-white'
-                  : 'bg-white text-textGrayColor hover:bg-gray-100'
+                  ? "bg-primaryColor text-white"
+                  : "bg-white text-textGrayColor hover:bg-gray-100"
               }`}
             >
-              {status}{' '}
+              {status}{" "}
               <span className="ml-1 opacity-70">({counts[status]})</span>
             </button>
           ))}
@@ -168,7 +168,7 @@ const Admin = () => {
           <div className="rounded-xl bg-white py-20 text-center shadow-sm">
             <p className="text-lg text-textGrayColor">
               {applications.length === 0
-                ? 'No applications received yet. Applications will appear here when candidates apply for jobs.'
+                ? "No applications received yet. Applications will appear here when candidates apply for jobs."
                 : `No ${filter.toLowerCase()} applications.`}
             </p>
           </div>
@@ -178,7 +178,7 @@ const Admin = () => {
               .sort(
                 (a, b) =>
                   new Date(b.appliedAt).getTime() -
-                  new Date(a.appliedAt).getTime()
+                  new Date(a.appliedAt).getTime(),
               )
               .map((app) => (
                 <ApplicationCard

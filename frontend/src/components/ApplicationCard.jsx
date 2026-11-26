@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { RiArrowDownSLine } from 'react-icons/ri';
-import { updateApplicationStatus } from '@/lib/api';
+import { useState } from "react";
+import { RiArrowDownSLine } from "react-icons/ri";
+import { updateApplicationStatus } from "@/lib/api";
 
 const statusColors = {
-  New: 'bg-blue-100 text-blue-700',
-  Reviewed: 'bg-yellow-100 text-yellow-700',
-  Shortlisted: 'bg-green-100 text-green-700',
-  Rejected: 'bg-red-100 text-red-700',
+  New: "bg-blue-100 text-blue-700",
+  Reviewed: "bg-yellow-100 text-yellow-700",
+  Shortlisted: "bg-green-100 text-green-700",
+  Rejected: "bg-red-100 text-red-700",
 };
 
 const ApplicationCard = ({ application, onStatusChange }) => {
@@ -19,7 +19,7 @@ const ApplicationCard = ({ application, onStatusChange }) => {
       await updateApplicationStatus(application.id, status);
       onStatusChange();
     } catch (error) {
-      console.error('Failed to update status:', error);
+      console.error("Failed to update status:", error);
     } finally {
       setUpdating(false);
     }
@@ -45,7 +45,7 @@ const ApplicationCard = ({ application, onStatusChange }) => {
             </span>
           </div>
           <p className="mt-1 text-sm text-textGrayColor">
-            Applied for <strong>{application.jobTitle}</strong> at{' '}
+            Applied for <strong>{application.jobTitle}</strong> at{" "}
             {application.company}
           </p>
         </div>
@@ -53,7 +53,7 @@ const ApplicationCard = ({ application, onStatusChange }) => {
           {new Date(application.appliedAt).toLocaleDateString()}
         </div>
         <RiArrowDownSLine
-          className={`shrink-0 text-xl text-textGrayColor transition ${expanded ? 'rotate-180' : ''}`}
+          className={`shrink-0 text-xl text-textGrayColor transition ${expanded ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -113,7 +113,7 @@ const ApplicationCard = ({ application, onStatusChange }) => {
 
           {/* Status Actions */}
           <div className="mt-4 flex flex-wrap gap-2">
-            {['New', 'Reviewed', 'Shortlisted', 'Rejected'].map((status) => (
+            {["New", "Reviewed", "Shortlisted", "Rejected"].map((status) => (
               <button
                 key={status}
                 type="button"
@@ -121,8 +121,8 @@ const ApplicationCard = ({ application, onStatusChange }) => {
                 disabled={application.status === status || updating}
                 className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
                   application.status === status
-                    ? 'cursor-not-allowed opacity-50 ' + statusColors[status]
-                    : 'border border-gray-200 text-textGrayColor hover:border-primaryColor hover:text-primaryColor'
+                    ? "cursor-not-allowed opacity-50 " + statusColors[status]
+                    : "border border-gray-200 text-textGrayColor hover:border-primaryColor hover:text-primaryColor"
                 }`}
               >
                 {status}

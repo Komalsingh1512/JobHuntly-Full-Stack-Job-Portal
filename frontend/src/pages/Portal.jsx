@@ -1,27 +1,27 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { fetchApplicationsByEmail } from '@/lib/api';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { fetchApplicationsByEmail } from "@/lib/api";
 
 const statusColors = {
-  New: 'bg-blue-100 text-blue-700 border-blue-200',
-  Reviewed: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-  Shortlisted: 'bg-green-100 text-green-700 border-green-200',
-  Rejected: 'bg-red-100 text-red-700 border-red-200',
+  New: "bg-blue-100 text-blue-700 border-blue-200",
+  Reviewed: "bg-yellow-100 text-yellow-700 border-yellow-200",
+  Shortlisted: "bg-green-100 text-green-700 border-green-200",
+  Rejected: "bg-red-100 text-red-700 border-red-200",
 };
 
 const statusMessages = {
-  New: 'Your application has been received and is awaiting review.',
-  Reviewed: 'Your application has been reviewed by the hiring team.',
-  Shortlisted: 'Congratulations! You have been shortlisted for the next round.',
+  New: "Your application has been received and is awaiting review.",
+  Reviewed: "Your application has been reviewed by the hiring team.",
+  Shortlisted: "Congratulations! You have been shortlisted for the next round.",
   Rejected:
-    'Unfortunately, your application was not selected for this position.',
+    "Unfortunately, your application was not selected for this position.",
 };
 
 const Portal = () => {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState("");
   const [applications, setApplications] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
 
   const handleLookup = async (e) => {
@@ -30,12 +30,12 @@ const Portal = () => {
 
     try {
       setLoading(true);
-      setError('');
+      setError("");
       const matched = await fetchApplicationsByEmail(email.trim());
       setApplications(matched);
       setSearched(true);
     } catch {
-      setError('Could not fetch applications. Make sure backend is running.');
+      setError("Could not fetch applications. Make sure backend is running.");
     } finally {
       setLoading(false);
     }
@@ -85,7 +85,7 @@ const Portal = () => {
               disabled={loading}
               className="primary-btn w-full disabled:opacity-60"
             >
-              {loading ? 'Checking...' : 'Check Status'}
+              {loading ? "Checking..." : "Check Status"}
             </button>
           </form>
         </div>
@@ -109,7 +109,7 @@ const Portal = () => {
             onClick={() => {
               setSearched(false);
               setApplications(null);
-              setEmail('');
+              setEmail("");
             }}
             className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-textDarkColor transition hover:bg-gray-50"
           >
@@ -136,7 +136,7 @@ const Portal = () => {
               .sort(
                 (a, b) =>
                   new Date(b.appliedAt).getTime() -
-                  new Date(a.appliedAt).getTime()
+                  new Date(a.appliedAt).getTime(),
               )
               .map((app) => (
                 <div
@@ -166,13 +166,13 @@ const Portal = () => {
                   {/* Status message */}
                   <div
                     className={`mb-4 rounded-lg border p-3 ${
-                      app.status === 'Shortlisted'
-                        ? 'border-green-200 bg-green-50'
-                        : app.status === 'Rejected'
-                          ? 'border-red-200 bg-red-50'
-                          : app.status === 'Reviewed'
-                            ? 'border-yellow-200 bg-yellow-50'
-                            : 'border-blue-200 bg-blue-50'
+                      app.status === "Shortlisted"
+                        ? "border-green-200 bg-green-50"
+                        : app.status === "Rejected"
+                          ? "border-red-200 bg-red-50"
+                          : app.status === "Reviewed"
+                            ? "border-yellow-200 bg-yellow-50"
+                            : "border-blue-200 bg-blue-50"
                     }`}
                   >
                     <p className="text-sm">{statusMessages[app.status]}</p>
@@ -181,11 +181,11 @@ const Portal = () => {
                   {/* Meta */}
                   <div className="flex flex-wrap gap-4 text-xs text-textGrayColor">
                     <span>
-                      Applied on{' '}
-                      {new Date(app.appliedAt).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
+                      Applied on{" "}
+                      {new Date(app.appliedAt).toLocaleDateString("en-IN", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
                       })}
                     </span>
                   </div>

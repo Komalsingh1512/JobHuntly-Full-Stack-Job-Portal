@@ -1,29 +1,46 @@
-import { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { RiSearchLine } from 'react-icons/ri';
-import { SlHeart } from 'react-icons/sl';
-import { IoMdTime } from 'react-icons/io';
-import { fetchJobs } from '@/lib/api';
+import { useState, useEffect } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { RiSearchLine } from "react-icons/ri";
+import { SlHeart } from "react-icons/sl";
+import { IoMdTime } from "react-icons/io";
+import { fetchJobs } from "@/lib/api";
 
 const FindJobs = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeQuery = searchParams.get('q') || '';
+  const activeQuery = searchParams.get("q") || "";
   const [query, setQuery] = useState(activeQuery);
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    setQuery(activeQuery);
-    setLoading(true);
-    setError('');
+    let ignore = false;
 
-    fetchJobs(activeQuery)
-      .then((data) => setJobs(data))
-      .catch(() =>
-        setError('Could not connect to backend server. Make sure it is running.')
-      )
-      .finally(() => setLoading(false));
+    async function loadJobs() {
+      try {
+        const data = await fetchJobs(activeQuery);
+        if (!ignore) {
+          setJobs(data);
+          setError("");
+        }
+      } catch {
+        if (!ignore) {
+          setError(
+            "Could not connect to backend server. Make sure it is running.",
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadJobs();
+
+    return () => {
+      ignore = true;
+    };
   }, [activeQuery]);
 
   const handleSearch = (e) => {
@@ -131,10 +148,10 @@ const FindJobs = () => {
                     <li
                       className={`${
                         index === 0
-                          ? 'bg-[#6a1fff15] text-[#6a1fffd8]'
+                          ? "bg-[#6a1fff15] text-[#6a1fffd8]"
                           : index === 1
-                            ? 'bg-[#16a34a1f] text-[#16a34a]'
-                            : 'bg-[#ff832a1f] text-[#ff832ae5]'
+                            ? "bg-[#16a34a1f] text-[#16a34a]"
+                            : "bg-[#ff832a1f] text-[#ff832ae5]"
                       } shrink-0 rounded-full px-3 py-[6px] text-xs font-semibold text-nowrap md:text-sm lg:px-4`}
                       key={index}
                     >
@@ -150,7 +167,7 @@ const FindJobs = () => {
                 <div className="my-6 h-px w-full bg-textGrayColor/20"></div>
                 <div className="flex items-center justify-between">
                   <h3 className="font-clashDisplay text-sm font-semibold text-textDarkColor/80 sm:text-base">
-                    ${job.salary}{' '}
+                    ${job.salary}{" "}
                     <span className="text-textGrayColor">/hr</span>
                   </h3>
                   <div className="flex items-center gap-2">
